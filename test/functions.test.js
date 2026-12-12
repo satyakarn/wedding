@@ -33,10 +33,10 @@ test("admin accepts only a valid Access token", async () => {
 });
 
 test("replies are validated", () => {
-  const good = { name: " Asha ", phone: "98765 43210", coming: "yes", guests: 2 };
-  assert.deepEqual(clean(good, 4), ["Asha", "919876543210", 1, 2, ""]);
-  assert.deepEqual(clean({ ...good, coming: "no" }, 4), ["Asha", "919876543210", 0, 0, ""]);
-  for (const bad of [{ name: " " }, { phone: "123" }, { coming: "maybe" }, { guests: 5 }, { guests: 1.5 }]) assert.equal(clean({ ...good, ...bad }, 4), null);
+  const good = { name: " Asha ", phone: "98765 43210", coming: "yes", adults: 30, kids: "12", nonveg: 2, jain: 1, diet: " peanuts " };
+  assert.deepEqual(clean(good), ["Asha", "919876543210", 1, 30, 12, 2, 0, 1, "peanuts", ""]);
+  assert.deepEqual(clean({ ...good, coming: "no" }), ["Asha", "919876543210", 0, 0, 0, 0, 0, 0, "", ""]);
+  for (const bad of [{ name: " " }, { phone: "123" }, { coming: "maybe" }, { adults: 0 }, { kids: -1 }, { adults: 1.5 }, { adults: 100 }, { nonveg: 99 }]) assert.equal(clean({ ...good, ...bad }), null, JSON.stringify(bad));
 });
 
 const site = "https://site.example";
@@ -46,10 +46,10 @@ const next = async () => new Response("the invite");
 test("only an invite link opens the site and replies", async () => {
   const env = makeEnv();
   const add = (guests, origin = site) => adminPost({ env, request: new Request(`${site}/admin`, { method: "POST", headers: { origin }, body: new URLSearchParams({ action: "add", guests }) }) });
-  assert.equal((await add("Sharma family, 3", "https://evil.example")).status, 403);
-  await add("Sharma family, 3\nAsha");
-  const { results } = await env.DB.prepare("SELECT code, label, max_guests FROM invites ORDER BY label").all();
-  assert.deepEqual(results.map((r) => [r.label, r.max_guests]), [["Asha", 2], ["Sharma family", 3]]);
+  assert.equal((await add("Sharma family", "https://evil.example")).status, 403);
+  await add("Sharma family\nAsha");
+  const { results } = await env.DB.prepare("SELECT code, label FROM invites ORDER BY label").all();
+  assert.deepEqual(results.map((r) => r.label), ["Asha", "Sharma family"]);
   const code = results[1].code;
 
   for (const [path, cookie] of [["/", ""], ["/1-beach-selfie.jpg", ""], ["/?i=aaaaaaaaaa", ""], ["/", "invite=aaaaaaaaaa"]]) {
@@ -60,17 +60,17 @@ test("only an invite link opens the site and replies", async () => {
   assert.match(opened.headers.get("set-cookie"), new RegExp(`invite=${code};.*HttpOnly.*Secure`));
   assert.equal((await gate({ env, next, request: page("/", `invite=${code}`) })).status, 200);
 
-  const send = (cookie, guests) => onRequestPost({ env, request: new Request(`${site}/api/rsvp`, { method: "POST", headers: { cookie, "content-type": "application/json" },
-    body: JSON.stringify({ name: "Ravi", phone: "9876543210", coming: "yes", guests }) }) });
+  const send = (cookie, adults) => onRequestPost({ env, request: new Request(`${site}/api/rsvp`, { method: "POST", headers: { cookie, "content-type": "application/json" },
+    body: JSON.stringify({ name: "Ravi", phone: "9876543210", coming: "yes", adults, kids: 2, vegan: 1, diet: "nuts" }) }) });
   assert.equal((await send("", 1)).status, 403);
-  assert.equal((await send(`invite=${code}`, 4)).status, 400);
+  assert.equal((await send(`invite=${code}`, 0)).status, 400);
   assert.equal((await send(`invite=${code}`, 3)).status, 200);
   assert.equal((await send(`invite=${code}`, 2)).status, 200);
   const seen = await (await onRequestGet({ env, request: page("/api/rsvp", `invite=${code}`) })).json();
-  assert.deepEqual([seen.label, seen.max, seen.reply.guests, seen.reply.phone], ["Sharma family", 3, 2, undefined]);
+  assert.deepEqual([seen.label, seen.reply.adults, seen.reply.kids, seen.reply.phone], ["Sharma family", 2, 2, undefined]);
 
   const html = await (await adminGet({ env, request: page("/admin") })).text();
-  for (const stat of ["<b>2</b><span>People coming", "<b>1</b><span>Said yes", "<b>0</b><span>Said no", "<b>1</b><span>Waiting"]) assert.ok(html.includes(stat), stat);
+  for (const stat of ["<b>2</b><span>Adults coming", "<b>2</b><span>Children coming", "3 vegetarian", "1 vegan", "1 with allergy", "<b>1</b><span>Said yes", "<b>0</b><span>Said no", "<b>1</b><span>Waiting"]) assert.ok(html.includes(stat), stat);
   await adminPost({ env, request: new Request(`${site}/admin`, { method: "POST", headers: { origin: site }, body: new URLSearchParams({ action: "remove", code }) }) });
   assert.equal((await gate({ env, next, request: page("/", `invite=${code}`) })).status, 403);
 });

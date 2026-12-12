@@ -90,4 +90,6 @@ header .address { max-width: 520px; margin: 0 auto; font-size: .95rem; opacity: 
 
 .error { margin: 0; text-align: center; color: #c0392b; }
 button:disabled { opacity: .6; cursor: wait; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: end; }
+.hint { margin: 0; font-size: .95rem; opacity: .8; }
 .dear { margin: 0 0 8px; text-align: center; font-size: 1.4rem; }

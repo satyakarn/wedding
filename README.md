@@ -25,6 +25,10 @@ Tests: `node --test test/*.test.js`
 
 Do not set `LOCAL_ADMIN` in Cloudflare.
 
+## Upgrading an older database
+
+`npx wrangler d1 execute rsvp --remote --file migrations/002-adults-kids-meals.sql` (once, just before publishing this version).
+
 ## Later changes
 
 `npm run build`, then `npx wrangler pages deploy --branch main`. Delete the replies after the wedding:

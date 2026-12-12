@@ -1,25 +1,20 @@
 import { newCode } from "../../lib/invite.js";
-import { LIST, status } from "../../lib/guests.js";
+import { LIST, meals, status } from "../../lib/guests.js";
 
 const SIZE = 20;
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// One guest per line: "Name, how many may come". The number is optional (2).
+// One family or guest per line.
 export function parseGuests(text) {
-  return String(text).split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 200).map((line) => {
-    const found = /^(.*?)[,\t]\s*(\d+)$/.exec(line);
-    const label = (found ? found[1] : line).trim().slice(0, 80);
-    const max = found ? Math.min(20, Math.max(1, Number(found[2]))) : 2;
-    return { label, max };
-  }).filter((guest) => guest.label);
+  return String(text).split("\n").map((line) => line.trim().slice(0, 80)).filter(Boolean).slice(0, 200);
 }
 
 const STYLE = `
 *{box-sizing:border-box}body{margin:0;background:#faf7f2;color:#2b1d22;font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;gap:14px;padding:16px max(20px,calc((100% - 1040px)/2));background:#6d1230;color:#fff}header div{flex:1;min-width:0}
 h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0}h1{font-size:22px}h2{font-size:18px}h2 em{font:600 12px Inter,sans-serif;background:#f3e9e0;border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:middle}
-header p{margin:0;font-size:12px;opacity:.8}main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.card{background:#fff;border:1px solid #eee3da;border-radius:14px;box-shadow:0 1px 2px rgb(60 20 30/5%)}
+header p{margin:0;font-size:12px;opacity:.8}.meals{margin:0;color:#7a6a70}.diet{color:#a5301f;max-width:220px;overflow-wrap:anywhere}main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.stat,.card{background:#fff;border:1px solid #eee3da;border-radius:14px;box-shadow:0 1px 2px rgb(60 20 30/5%)}
 .stat{padding:14px 16px;border-top:3px solid #a81c45}.stat b{display:block;font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{color:#7a6a70;font-size:12px}
 .stat.yes{border-top-color:#2E7D4F}.stat.no{border-top-color:#C0392B}.stat.waiting{border-top-color:#f29a1f}
 .card{padding:18px}label{display:block;margin:8px 0 6px;color:#7a6a70}
@@ -48,8 +43,8 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("DELETE FROM replies WHERE code = ?1").bind(code).run();
     await env.DB.prepare("DELETE FROM invites WHERE code = ?1").bind(code).run();
   } else if (form.get("action") === "add") {
-    for (const { label, max } of parseGuests(form.get("guests"))) {
-      await env.DB.prepare("INSERT INTO invites (code, label, max_guests) VALUES (?1, ?2, ?3)").bind(newCode(), label, max).run();
+    for (const label of parseGuests(form.get("guests"))) {
+      await env.DB.prepare("INSERT INTO invites (code, label) VALUES (?1, ?2)").bind(newCode(), label).run();
     }
   }
   return Response.redirect(`${url.origin}/admin`, 303);
@@ -59,7 +54,9 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
   const totals = await env.DB.prepare(`SELECT COUNT(*) AS invites, COALESCE(SUM(r.coming), 0) AS yes, COALESCE(SUM(r.coming = 0), 0) AS no,
-    COALESCE(SUM(r.guests), 0) AS people FROM invites i LEFT JOIN replies r ON r.code = i.code`).first();
+    COALESCE(SUM(r.adults), 0) AS adults, COALESCE(SUM(r.kids), 0) AS kids,
+    COALESCE(SUM(r.nonveg), 0) AS nonveg, COALESCE(SUM(r.vegan), 0) AS vegan, COALESCE(SUM(r.jain), 0) AS jain,
+    COALESCE(SUM(r.diet <> ''), 0) AS diets FROM invites i LEFT JOIN replies r ON r.code = i.code`).first();
   const where = "WHERE instr(lower(i.label || ' ' || COALESCE(r.name, '')), lower(?1)) > 0 OR ?1 = ''";
   const found = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM invites i LEFT JOIN replies r ON r.code = i.code ${where}`).bind(q).first()).n;
   const pages = Math.max(1, Math.ceil(found / SIZE));
@@ -69,24 +66,26 @@ export async function onRequestGet({ request, env }) {
     const link = `${url.origin}/?i=${row.code}`;
     const message = `Dear ${row.label}, we're getting married! Your personal invitation and RSVP: ${link}`;
     const state = status(row);
-    return `<tr><td data-th="Invited"><strong>${esc(row.label)}</strong><small>up to ${row.max_guests}</small></td>
-<td data-th="Coming"><span class="badge ${state.toLowerCase()}">${state}${row.coming ? ` · ${row.guests}` : ""}</span></td>
+    return `<tr><td data-th="Invited"><strong>${esc(row.label)}</strong></td>
+<td data-th="Coming"><span class="badge ${state.toLowerCase()}">${state}</span>${row.coming ? `<small>${row.adults} adults, ${row.kids} children</small>` : ""}</td>
+<td data-th="Meals">${meals(row) || "—"}${row.diet ? `<small class="diet">⚠ ${esc(row.diet)}</small>` : ""}</td>
 <td data-th="Replied by">${esc(row.name) || "—"}${row.phone ? `<small>+${esc(row.phone)}</small>` : ""}</td>
 <td data-th="Note" class="note">${esc(row.note) || "—"}</td>
 <td><div class="actions"><button type="button" class="btn outline" data-link="${esc(link)}">Copy link</button><a class="btn outline" target="_blank" rel="noreferrer" href="https://wa.me/?text=${encodeURIComponent(message)}">WhatsApp</a>
 <form method="post" data-confirm="Remove ${esc(row.label)}? Their link stops working and their reply is deleted."><input type="hidden" name="action" value="remove"><input type="hidden" name="code" value="${row.code}"><button class="btn danger">Remove</button></form></div></td></tr>`;
   }).join("");
   const turn = (to, label) => (to >= 1 && to <= pages ? `<a class="btn outline" href="/admin?page=${to}&q=${encodeURIComponent(q)}">${label}</a>` : `<span class="btn off">${label}</span>`);
-  const stats = [["People coming", totals.people, "main"], ["Said yes", totals.yes, "yes"], ["Said no", totals.no, "no"], ["Waiting", totals.invites - totals.yes - totals.no, "waiting"]]
+  const stats = [["Adults coming", totals.adults, "main"], ["Children coming", totals.kids, "main"], ["Said yes", totals.yes, "yes"], ["Said no", totals.no, "no"], ["Waiting", totals.invites - totals.yes - totals.no, "waiting"]]
     .map(([label, value, tone]) => `<div class="stat ${tone}"><b>${value}</b><span>${label}</span></div>`).join("");
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guest list</title><link rel="icon" href="/favicon-32.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap">
 <style>${STYLE}</style>
 <header><img src="/icon-512.png" alt="" width="40" height="40"><div><h1>Guest list</h1><p>Satya &amp; Shivangi · 13 June 2027</p></div><a class="btn light" href="/admin/replies.csv">Download spreadsheet</a></header>
 <main><section class="stats">${stats}</section>
-<section class="card"><h2>Add guests</h2><form method="post"><input type="hidden" name="action" value="add"><label for="guests">One per line: name, how many may come</label><textarea id="guests" name="guests" rows="3" required placeholder="Sharma family, 4&#10;Asha, 1"></textarea><button class="btn">Add and create links</button></form></section>
+<p class="meals"><b>Meals:</b> ${totals.adults + totals.kids - totals.nonveg - totals.vegan - totals.jain} vegetarian · ${totals.nonveg} non-vegetarian · ${totals.vegan} vegan · ${totals.jain} Jain · ${totals.diets} with allergy or diet notes</p>
+<section class="card"><h2>Add guests</h2><form method="post"><input type="hidden" name="action" value="add"><label for="guests">One family or guest per line</label><textarea id="guests" name="guests" rows="3" required placeholder="Sharma family&#10;Asha"></textarea><button class="btn">Add and create links</button></form></section>
 <section class="card"><div class="bar"><h2>Invitations <em>${totals.invites}</em></h2><form><input name="q" value="${esc(q)}" placeholder="Search by name" aria-label="Search by name"><button class="btn">Search</button></form></div>
-<table><thead><tr><th>Invited</th><th>Coming</th><th>Replied by</th><th>Note</th><th>Link</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">No guests to show.</td></tr>'}</tbody></table>
+<table><thead><tr><th>Invited</th><th>Coming</th><th>Meals and allergies</th><th>Replied by</th><th>Note</th><th>Link</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">No guests to show.</td></tr>'}</tbody></table>
 <nav>${turn(page - 1, "Previous")}<span>Page ${page} of ${pages}</span>${turn(page + 1, "Next")}</nav></section></main>
 <script>
 for (const b of document.querySelectorAll("[data-link]")) b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.link); b.textContent = "Copied"; };

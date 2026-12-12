@@ -14,8 +14,8 @@ const TEXT = {
     name: "Your name", coming: "Are you coming?", yes: "Yes, with joy", no: "Sorry, can’t make it",
     guests: "How many of you?", note: "A note for us (optional)", send: "Send RSVP",
     thanksYes: "Yay! See you in Mysuru", thanksNo: "We’ll miss you", again: "Change my answer",
-    phone: "Phone number", dear: "Dear", upTo: "up to", answered: "You’ve replied already. Send again to change it.", sending: "Sending…", failed: "That didn’t go through. Check your phone number and try again.",
-    privacy: "We keep your name, phone number and reply only to plan the wedding, and only the two of us can see them. Open your link again to change your answer. This link is just for you, so please don’t forward it.", photo: "Photo", details: "Save the date", reply: "Please RSVP below",
+    phone: "Phone number", dear: "Dear", adults: "Adults", kids: "Children (under 12)", meals: "Meal preference", mealHint: "Say how many prefer these. Everyone else is counted as vegetarian.", veg: "Vegetarian", nonveg: "Non-vegetarian", vegan: "Vegan", jain: "Jain", tooMany: "These add up to more people than are coming.", diet: "Allergies or dietary restrictions (optional)", dietHint: "For example: peanut allergy, no gluten", answered: "You’ve replied already. Send again to change it.", sending: "Sending…", failed: "That didn’t go through. Check your phone number and try again.",
+    privacy: "We keep your name, phone number, reply, meal choices and any allergies you tell us, only to plan the wedding, and only the two of us can see them. Open your link again to change your answer. This link is just for you, so please don’t forward it.", photo: "Photo", details: "Save the date", reply: "Please RSVP below",
     captions: ["Sun, sand and us", "The mural joined the party", "Royalty, for one day", "Still waiting for your RSVP…", "With blessings and elephants"],
   },
   hi: {
@@ -25,8 +25,8 @@ const TEXT = {
     name: "आपका नाम", coming: "क्या आप आ रहे हैं?", yes: "हाँ, खुशी से", no: "माफ़ कीजिए, नहीं आ पाएँगे",
     guests: "आप कितने लोग आएँगे?", note: "हमारे लिए संदेश (वैकल्पिक)", send: "जवाब भेजें",
     thanksYes: "वाह! मैसूरु में मिलते हैं", thanksNo: "आपकी याद आएगी", again: "जवाब बदलें",
-    phone: "फ़ोन नंबर", dear: "प्रिय", upTo: "अधिकतम", answered: "आप जवाब दे चुके हैं। बदलने के लिए दोबारा भेजें।", sending: "भेजा जा रहा है…", failed: "जवाब नहीं पहुँचा। अपना फ़ोन नंबर जाँचकर फिर कोशिश करें।",
-    privacy: "आपका नाम, फ़ोन नंबर और जवाब सिर्फ़ शादी की तैयारी के लिए रखे जाते हैं, और इन्हें केवल हम दोनों देख सकते हैं। जवाब बदलने के लिए अपना लिंक दोबारा खोलें। यह लिंक सिर्फ़ आपके लिए है, कृपया इसे आगे न भेजें।", photo: "तस्वीर", details: "तारीख़ याद रखें", reply: "कृपया नीचे जवाब दें",
+    phone: "फ़ोन नंबर", dear: "प्रिय", adults: "बड़े", kids: "बच्चे (12 साल से कम)", meals: "खाने की पसंद", mealHint: "बताएँ कितने लोग इन्हें पसंद करेंगे। बाकी सब शाकाहारी गिने जाएँगे।", veg: "शाकाहारी", nonveg: "मांसाहारी", vegan: "वीगन", jain: "जैन", tooMany: "यह संख्या आने वाले लोगों से ज़्यादा है।", diet: "एलर्जी या खाने से जुड़ा परहेज़ (वैकल्पिक)", dietHint: "जैसे: मूंगफली से एलर्जी, ग्लूटेन नहीं", answered: "आप जवाब दे चुके हैं। बदलने के लिए दोबारा भेजें।", sending: "भेजा जा रहा है…", failed: "जवाब नहीं पहुँचा। अपना फ़ोन नंबर जाँचकर फिर कोशिश करें।",
+    privacy: "आपका नाम, फ़ोन नंबर, जवाब, खाने की पसंद और बताई गई एलर्जी सिर्फ़ शादी की तैयारी के लिए रखे जाते हैं, और इन्हें केवल हम दोनों देख सकते हैं। जवाब बदलने के लिए अपना लिंक दोबारा खोलें। यह लिंक सिर्फ़ आपके लिए है, कृपया इसे आगे न भेजें।", photo: "तस्वीर", details: "तारीख़ याद रखें", reply: "कृपया नीचे जवाब दें",
     captions: ["धूप, रेत और हम", "दीवार भी जश्न में शामिल", "एक दिन के राजा-रानी", "आपके जवाब का इंतज़ार…", "आशीर्वाद और हाथी"],
   },
 };
@@ -132,7 +132,7 @@ function Gallery({ t }) {
 }
 
 function RsvpForm({ t }) {
-  const [form, setForm] = useState({ name: "", phone: "", coming: "yes", guests: 1, note: "" });
+  const [form, setForm] = useState({ name: "", phone: "", coming: "yes", adults: 1, kids: 0, nonveg: 0, vegan: 0, jain: 0, diet: "", note: "" });
   const [sent, setSent] = useState(false);
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
@@ -145,9 +145,11 @@ function RsvpForm({ t }) {
       if (!data) return;
       setInvite(data);
       const earlier = data.reply;
-      if (earlier) setForm((f) => ({ ...f, name: earlier.name, coming: earlier.coming ? "yes" : "no", guests: earlier.guests || 1, note: earlier.note }));
+      if (earlier) setForm((f) => ({ ...f, name: earlier.name, ...earlier, coming: earlier.coming ? "yes" : "no", adults: earlier.adults || 1 }));
     }).catch(() => {});
   }, []);
+
+  const vegetarians = Number(form.adults) + Number(form.kids) - Number(form.nonveg) - Number(form.vegan) - Number(form.jain);
 
   async function submit(e) {
     e.preventDefault();
@@ -191,10 +193,26 @@ function RsvpForm({ t }) {
           ))}
         </fieldset>
         {form.coming === "yes" && (
-          <label>{t.guests}{invite && ` (${t.upTo} ${invite.max})`}<input type="number" min="1" max={invite?.max ?? 10} required value={form.guests} onChange={set("guests")} /></label>
+          <>
+            <div className="counts">
+              <label>{t.adults}<input type="number" inputMode="numeric" min="1" max="99" required value={form.adults} onChange={set("adults")} /></label>
+              <label>{t.kids}<input type="number" inputMode="numeric" min="0" max="99" value={form.kids} onChange={set("kids")} /></label>
+            </div>
+            <fieldset>
+              <legend>{t.meals}</legend>
+              <p className="hint">{t.mealHint}</p>
+              <div className="counts">
+                {["nonveg", "vegan", "jain"].map((meal) => (
+                  <label key={meal}>{t[meal]}<input type="number" inputMode="numeric" min="0" max="99" value={form[meal]} onChange={set(meal)} /></label>
+                ))}
+              </div>
+              <p className="hint" role="status">{vegetarians < 0 ? <span className="error">{t.tooMany}</span> : `${t.veg}: ${vegetarians}`}</p>
+            </fieldset>
+            <label>{t.diet}<textarea rows="2" maxLength="500" placeholder={t.dietHint} value={form.diet} onChange={set("diet")} /></label>
+          </>
         )}
         <label>{t.note}<textarea rows="3" maxLength="500" value={form.note} onChange={set("note")} /></label>
-        <button type="submit" disabled={busy}>{busy ? t.sending : t.send}</button>
+        <button type="submit" disabled={busy || (form.coming === "yes" && vegetarians < 0)}>{busy ? t.sending : t.send}</button>
         {failed && <p className="error" role="alert">{t.failed}</p>}
         <p className="small">{t.privacy}</p>
       </form>
