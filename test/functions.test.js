@@ -56,7 +56,8 @@ test("only an invite link opens the site and replies", async () => {
     assert.equal((await gate({ env, next, request: page(path, cookie) })).status, 403, path);
   }
   const opened = await gate({ env, next, request: page(`/?i=${code}`) });
-  assert.equal(opened.status, 302);
+  assert.equal(opened.status, 200);
+  assert.equal((await gate({ env, next, request: page("/og.jpg") })).status, 200);
   assert.match(opened.headers.get("set-cookie"), new RegExp(`invite=${code};.*HttpOnly.*Secure`));
   assert.equal((await gate({ env, next, request: page("/", `invite=${code}`) })).status, 200);
 

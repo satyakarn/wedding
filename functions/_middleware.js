@@ -1,7 +1,7 @@
 import { cookieCode, findInvite } from "../lib/invite.js";
 
 // The whole site, photos included, opens only from a personal link. /admin has its own check (functions/admin/_middleware.js).
-const OPEN = new Set(["/favicon-32.png", "/apple-touch-icon.png", "/icon-512.png"]);
+const OPEN = new Set(["/favicon-32.png", "/apple-touch-icon.png", "/icon-512.png", "/og.jpg"]); // og.jpg is the link preview: names and date, no address
 
 const LOCKED = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Shivangi &amp; Satya</title><link rel="icon" href="/favicon-32.png">
@@ -13,20 +13,17 @@ export async function onRequest({ request, env, next }) {
   if (url.pathname === "/admin" || url.pathname.startsWith("/admin/") || OPEN.has(url.pathname)) return next();
 
   const asked = url.searchParams.get("i");
-  if (asked && (await findInvite(env, asked))) {
-    url.searchParams.delete("i");
-    const secure = url.protocol === "https:" ? "; Secure" : "";
-    return new Response(null, { status: 302, headers: {
-      location: url.pathname + url.search,
-      "set-cookie": `invite=${asked}; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax${secure}`,
-      "cache-control": "no-store",
-    } });
-  }
-  if (!(await findInvite(env, cookieCode(request)))) {
+  // The page is served straight from the personal link (no redirect), so that WhatsApp, which keeps no cookies, can read its preview.
+  const opening = Boolean(asked && (await findInvite(env, asked)));
+  if (!opening && !(await findInvite(env, cookieCode(request)))) {
     return new Response(LOCKED, { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
   }
   const asset = await next();
   const response = new Response(asset.body, asset);
   response.headers.set("cache-control", "private, no-cache");
+  if (opening) {
+    const secure = url.protocol === "https:" ? "; Secure" : "";
+    response.headers.append("set-cookie", `invite=${asked}; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax${secure}`);
+  }
   return response;
 }
