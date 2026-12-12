@@ -4,9 +4,9 @@ import { cookieCode, findInvite } from "../lib/invite.js";
 const OPEN = new Set(["/favicon-32.png", "/apple-touch-icon.png", "/icon-512.png"]);
 
 const LOCKED = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Satya &amp; Shivangi</title><link rel="icon" href="/favicon-32.png">
+<title>Shivangi &amp; Satya</title><link rel="icon" href="/favicon-32.png">
 <body style="margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;text-align:center;background:#6d1230;color:#fdf4e3;font:18px Georgia,serif">
-<h1>Satya &amp; Shivangi</h1><p>This invitation is private. Please open the personal link we sent you.</p><p lang="hi">यह निमंत्रण निजी है। कृपया हमारा भेजा हुआ आपका निजी लिंक खोलें।</p></body>`;
+<h1>Shivangi &amp; Satya</h1><p>This invitation is private. Please open the personal link we sent you.</p><p lang="hi">यह निमंत्रण निजी है। कृपया हमारा भेजा हुआ आपका निजी लिंक खोलें।</p></body>`;
 
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);

@@ -80,7 +80,7 @@ export async function onRequestGet({ request, env }) {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guest list</title><link rel="icon" href="/favicon-32.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap">
 <style>${STYLE}</style>
-<header><img src="/icon-512.png" alt="" width="40" height="40"><div><h1>Guest list</h1><p>Satya &amp; Shivangi · 13 June 2027</p></div><a class="btn light" href="/admin/replies.csv">Download spreadsheet</a></header>
+<header><img src="/icon-512.png" alt="" width="40" height="40"><div><h1>Guest list</h1><p>Shivangi &amp; Satya · 13 June 2027</p></div><a class="btn light" href="/admin/replies.csv">Download spreadsheet</a></header>
 <main><section class="stats">${stats}</section>
 <p class="meals"><b>Meals:</b> ${totals.adults + totals.kids - totals.nonveg - totals.vegan - totals.jain} vegetarian · ${totals.nonveg} non-vegetarian · ${totals.vegan} vegan · ${totals.jain} Jain · ${totals.diets} with allergy or diet notes</p>
 <section class="card"><h2>Add guests</h2><form method="post"><input type="hidden" name="action" value="add"><label for="guests">One family or guest per line</label><textarea id="guests" name="guests" rows="3" required placeholder="Sharma family&#10;Asha"></textarea><button class="btn">Add and create links</button></form></section>

@@ -8,7 +8,7 @@ const MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURICompon
 
 const TEXT = {
   en: {
-    other: "हिन्दी", lead: "We’re getting married!", names: "Satya & Shivangi",
+    other: "हिन्दी", lead: "We’re getting married!", names: "Shivangi & Satya",
     when: "Sunday, 13 June 2027 · 9 AM", where: "Regenta Resort Tropical Village, Mysore", map: "Open in Maps",
     units: ["days", "hours", "minutes"], gallery: "Us, only quirkier", form: "Will you join us?",
     name: "Your name", coming: "Are you coming?", yes: "Yes, with joy", no: "Sorry, can’t make it",
@@ -19,7 +19,7 @@ const TEXT = {
     captions: ["Sun, sand and us", "The mural joined the party", "Royalty, for one day", "Still waiting for your RSVP…", "With blessings and elephants"],
   },
   hi: {
-    other: "English", lead: "हम शादी कर रहे हैं!", names: "सत्या और शिवांगी",
+    other: "English", lead: "हम शादी कर रहे हैं!", names: "शिवांगी और सत्या",
     when: "रविवार, 13 जून 2027 · सुबह 9 बजे", where: "रीजेंटा रिज़ॉर्ट ट्रॉपिकल विलेज, मैसूरु", map: "नक्शे में देखें",
     units: ["दिन", "घंटे", "मिनट"], gallery: "हम, थोड़े और अनोखे", form: "क्या आप आएँगे?",
     name: "आपका नाम", coming: "क्या आप आ रहे हैं?", yes: "हाँ, खुशी से", no: "माफ़ कीजिए, नहीं आ पाएँगे",
