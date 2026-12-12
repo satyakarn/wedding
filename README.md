@@ -25,6 +25,11 @@ Tests: `node --test test/*.test.js`
 
 Do not set `LOCAL_ADMIN` in Cloudflare.
 
+## Invitation cards
+
+`public/cards/1-beach-selfie.jpg` to `5-temple-fiesta.jpg` are what "Download invitation" serves. They carry the venue address, so they are not committed:
+copy them into `public/cards/` before publishing, or the button will not work.
+
 ## Upgrading an older database
 
 `npx wrangler d1 execute rsvp --remote --file migrations/002-adults-kids-meals.sql` (once, just before publishing this version).

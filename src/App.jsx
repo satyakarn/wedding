@@ -15,7 +15,7 @@ const TEXT = {
     guests: "How many of you?", note: "A note for us (optional)", send: "Send RSVP",
     thanksYes: "Yay! See you in Mysuru", thanksNo: "We’ll miss you", again: "Change my answer",
     phone: "Phone number", dear: "Dear", adults: "Adults", kids: "Children (under 12)", meals: "Meal preference", mealHint: "Say how many prefer these. Everyone else is counted as vegetarian.", veg: "Vegetarian", nonveg: "Non-vegetarian", vegan: "Vegan", jain: "Jain", tooMany: "These add up to more people than are coming.", diet: "Allergies or dietary restrictions (optional)", dietHint: "For example: peanut allergy, no gluten", answered: "You’ve replied already. Send again to change it.", sending: "Sending…", failed: "That didn’t go through. Check your phone number and try again.",
-    privacy: "We keep your name, phone number, reply, meal choices and any allergies you tell us, only to plan the wedding, and only the two of us can see them. Open your link again to change your answer. This link is just for you, so please don’t forward it.", photo: "Photo", details: "Save the date", reply: "Please RSVP below",
+    privacy: "We keep your name, phone number, reply, meal choices and any allergies you tell us, only to plan the wedding, and only the two of us can see them. Open your link again to change your answer. This link is just for you, so please don’t forward it.", photo: "Photo", download: "⬇ Download invitation", details: "Save the date", reply: "Please RSVP below",
     captions: ["Sun, sand and us", "The mural joined the party", "Royalty, for one day", "Still waiting for your RSVP…", "With blessings and elephants"],
   },
   hi: {
@@ -26,7 +26,7 @@ const TEXT = {
     guests: "आप कितने लोग आएँगे?", note: "हमारे लिए संदेश (वैकल्पिक)", send: "जवाब भेजें",
     thanksYes: "वाह! मैसूरु में मिलते हैं", thanksNo: "आपकी याद आएगी", again: "जवाब बदलें",
     phone: "फ़ोन नंबर", dear: "प्रिय", adults: "बड़े", kids: "बच्चे (12 साल से कम)", meals: "खाने की पसंद", mealHint: "बताएँ कितने लोग इन्हें पसंद करेंगे। बाकी सब शाकाहारी गिने जाएँगे।", veg: "शाकाहारी", nonveg: "मांसाहारी", vegan: "वीगन", jain: "जैन", tooMany: "यह संख्या आने वाले लोगों से ज़्यादा है।", diet: "एलर्जी या खाने से जुड़ा परहेज़ (वैकल्पिक)", dietHint: "जैसे: मूंगफली से एलर्जी, ग्लूटेन नहीं", answered: "आप जवाब दे चुके हैं। बदलने के लिए दोबारा भेजें।", sending: "भेजा जा रहा है…", failed: "जवाब नहीं पहुँचा। अपना फ़ोन नंबर जाँचकर फिर कोशिश करें।",
-    privacy: "आपका नाम, फ़ोन नंबर, जवाब, खाने की पसंद और बताई गई एलर्जी सिर्फ़ शादी की तैयारी के लिए रखे जाते हैं, और इन्हें केवल हम दोनों देख सकते हैं। जवाब बदलने के लिए अपना लिंक दोबारा खोलें। यह लिंक सिर्फ़ आपके लिए है, कृपया इसे आगे न भेजें।", photo: "तस्वीर", details: "तारीख़ याद रखें", reply: "कृपया नीचे जवाब दें",
+    privacy: "आपका नाम, फ़ोन नंबर, जवाब, खाने की पसंद और बताई गई एलर्जी सिर्फ़ शादी की तैयारी के लिए रखे जाते हैं, और इन्हें केवल हम दोनों देख सकते हैं। जवाब बदलने के लिए अपना लिंक दोबारा खोलें। यह लिंक सिर्फ़ आपके लिए है, कृपया इसे आगे न भेजें।", photo: "तस्वीर", download: "⬇ निमंत्रण डाउनलोड करें", details: "तारीख़ याद रखें", reply: "कृपया नीचे जवाब दें",
     captions: ["धूप, रेत और हम", "दीवार भी जश्न में शामिल", "एक दिन के राजा-रानी", "आपके जवाब का इंतज़ार…", "आशीर्वाद और हाथी"],
   },
 };
@@ -95,7 +95,7 @@ function Carousel({ slides, label, delay }) {
       }}>
       <div className="window">
         <div className="track" style={{ transform: `translateX(-${at * 100}%)` }}>
-          {slides.map((slide, i) => <div className="slide" key={i} aria-hidden={i !== at}>{slide}</div>)}
+          {slides.map((slide, i) => <div className="slide" key={i} aria-hidden={i !== at} ref={(el) => el?.toggleAttribute("inert", i !== at)}>{slide}</div>)}
         </div>
       </div>
       <button type="button" className="arrow prev" aria-label="Previous" onClick={() => move(-1)}>‹</button>
@@ -112,6 +112,7 @@ function Gallery({ t }) {
     <figure>
       <img src={`./${photo}.jpg`} alt={`${t.photo} ${i + 1}`} />
       <figcaption>{t.captions[i]}</figcaption>
+      <a className="outline download" href={`./cards/${photo}.jpg`} download={`Shivangi-Satya-invitation-${i + 1}.jpg`}>{t.download}</a>
     </figure>
   ));
   const details = [["🎉", t.when], ["📍", t.where], ["💌", t.reply]].map(([icon, line]) => (
