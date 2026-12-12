@@ -70,7 +70,7 @@ test("only an invite link opens the site and replies", async () => {
   assert.deepEqual([seen.label, seen.max, seen.reply.guests, seen.reply.phone], ["Sharma family", 3, 2, undefined]);
 
   const html = await (await adminGet({ env, request: page("/admin") })).text();
-  assert.match(html, /<b>2<\/b> people coming · 1 yes · 0 no · 1 waiting/);
+  for (const stat of ["<b>2</b><span>People coming", "<b>1</b><span>Said yes", "<b>0</b><span>Said no", "<b>1</b><span>Waiting"]) assert.ok(html.includes(stat), stat);
   await adminPost({ env, request: new Request(`${site}/admin`, { method: "POST", headers: { origin: site }, body: new URLSearchParams({ action: "remove", code }) }) });
   assert.equal((await gate({ env, next, request: page("/", `invite=${code}`) })).status, 403);
 });
