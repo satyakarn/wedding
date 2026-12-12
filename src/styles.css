@@ -1,0 +1,93 @@
+/* saree crimson: colours from the pictures */
+:root { --dark: #6d1230; --main: #a81c45; --warm: #d9542b; --accent: #f29a1f; --gold: #f6c445; --cream: #fdf4e3; --blush: #fbe8d3; --button: #14627a; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: #4a1a2c; font-family: Georgia, "Kohinoor Devanagari", serif; }
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+header { text-align: center; }
+header p { margin: 6px 0; font-size: 1.1rem; }
+h1 { margin: 4px 0 10px; font-size: clamp(2.2rem, 9vw, 3.6rem); color: var(--main); }
+h2 { text-align: center; color: var(--main); }
+a { color: var(--main); }
+.lang { display: block; margin-left: auto; }
+.countdown { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+.countdown div { min-width: 90px; padding: 10px; background: #fff; border: 2px solid #c8952c; border-radius: 12px; }
+.countdown strong { display: block; font-size: 1.8rem; }
+.card { margin-top: 32px; padding: 8px 20px 20px; background: #fff; border-radius: 16px; box-shadow: 0 4px 18px rgb(74 26 44 / 12%); }
+.thanks { text-align: center; }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 6px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+legend { margin-bottom: 6px; }
+.choice { display: flex; align-items: center; gap: 8px; }
+input:not([type="radio"]), textarea { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #c9b8a8; border-radius: 8px; }
+input[type="radio"] { accent-color: var(--main); }
+button { cursor: pointer; font: inherit; }
+button[type="submit"], .outline { padding: 8px 22px; border-radius: 40px; border: 2px solid var(--button); }
+button[type="submit"] { background: var(--button); color: #fff; }
+.outline { background: #fff; color: var(--button); }
+.small { margin: 8px 0 0; font-size: .85rem; text-align: center; opacity: .75; }
+@media (max-width: 480px) {  .countdown div { min-width: 0; flex: 1; } }
+
+/* festive layer */
+body { background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%); min-height: 100vh; }
+header { position: relative; padding: 56px 16px 40px; color: #fff; background: linear-gradient(120deg, var(--dark), var(--main), var(--warm), var(--main)); background-size: 300% 300%; animation: sunset 16s ease infinite; border-radius: 0 0 50% 50% / 0 0 48px 48px; text-shadow: 0 2px 8px rgb(60 0 40 / 45%); }
+header h1 { color: #fff; font-size: clamp(2.5rem, 11vw, 5rem); text-shadow: 0 4px 0 var(--main), 0 8px 22px rgb(60 0 40 / 40%); }
+header a { color: #ffe8a3; }
+header .lead { font-size: 1.35rem; font-style: italic; color: #ffe8a3; }
+header .lang { position: absolute; top: 40px; right: 14px; text-shadow: none; padding: 4px 14px; }
+.bunting { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; border-top: 3px solid #ffe8a3; overflow: hidden; }
+.bunting i { flex: 1; max-width: 34px; height: 30px; margin: 0 2px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.countdown div { color: #fff; border: 3px solid #fff; border-radius: 20px; text-shadow: none; box-shadow: 0 8px 18px rgb(60 0 40 / 30%); animation: bob 3s ease-in-out infinite; }
+.countdown div { background: var(--cream); color: var(--dark); border-color: var(--gold); }
+.countdown div:nth-child(2) { animation-delay: .4s; }
+.countdown div:nth-child(3) { animation-delay: .8s; }
+h2 { font-size: 2rem; background: linear-gradient(90deg, var(--main), var(--main)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card { position: relative; border: 6px solid transparent; background: linear-gradient(#fffdf8, #fffdf8) padding-box, linear-gradient(135deg, var(--gold), var(--accent), var(--main)) border-box; }
+input:not([type="radio"]):focus, textarea:focus { outline: 3px solid var(--accent); border-color: transparent; }
+footer { padding: 22px; text-align: center; color: #fff; background: linear-gradient(90deg, var(--dark), var(--main)); }
+.petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.petals i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 80% 0; opacity: .85; animation: fall linear infinite; }
+.petals.burst i { animation-iteration-count: 1; animation-fill-mode: both; }
+@keyframes fall { to { transform: translate(40px, 105vh) rotate(600deg); } }
+@keyframes sunset { 50% { background-position: 100% 50%; } }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) { *, header { animation: none !important; } .petals { display: none; } }
+
+/* carousels */
+.carousel { position: relative; }
+.window { overflow: hidden; border: 8px solid #fff; border-radius: 24px; background: #fff; box-shadow: 0 14px 34px rgb(0 0 0 / 18%); }
+.track { display: flex; transition: transform .7s cubic-bezier(.6, 0, .2, 1); }
+.slide { flex: 0 0 100%; min-width: 0; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: 480px; object-fit: contain; background: linear-gradient(135deg, var(--blush), var(--cream)); }
+figcaption { padding: 10px; text-align: center; font-family: "Great Vibes", "Kalam", cursive; font-size: 1.8rem; color: var(--main); }
+.arrow { position: absolute; top: 45%; width: 42px; height: 42px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--main); color: #fff; font-size: 1.6rem; line-height: 1; }
+.arrow.prev { left: -6px; }
+.arrow.next { right: -6px; }
+.dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 12px; background: #e6c9a8; transition: width .3s; }
+.dots button.on { width: 32px; background: linear-gradient(90deg, var(--main), var(--accent)); }
+.detail { min-height: 160px; padding: 24px 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 1.3rem; background: linear-gradient(135deg, var(--cream), var(--blush)); }
+.detail span { font-size: 2.6rem; }
+.detail p { margin: 8px 0 0; }
+
+/* fancy type */
+body { font-family: "Cormorant Garamond", "Kalam", serif; font-size: 1.15rem; font-weight: 600; }
+header h1, footer { font-family: "Great Vibes", "Rozha One", cursive; font-weight: 400; }
+header h1 { font-size: clamp(3.2rem, 14vw, 6.5rem); line-height: 1.25; }
+header .lead { font-family: "Dancing Script", "Kalam", cursive; font-size: 1.9rem; font-style: normal; }
+h2 { font-family: "Playfair Display", "Rozha One", serif; font-style: italic; }
+.countdown strong { font-family: "Playfair Display", serif; }
+footer { font-size: 2.2rem; }
+@media (max-width: 480px) { figure img { height: 340px; } }
+
+/* Hindi has no true italic; keep it upright */
+:lang(hi) h2, :lang(hi) figcaption, :lang(hi) .lead, :lang(hi) body * { font-style: normal; font-synthesis: none; }
+@media (max-width: 480px) { header { padding-top: 84px; } }
+
+header .address { max-width: 520px; margin: 0 auto; font-size: .95rem; opacity: .92; }
+
+.error { margin: 0; text-align: center; color: #c0392b; }
+button:disabled { opacity: .6; cursor: wait; }
+.dear { margin: 0 0 8px; text-align: center; font-size: 1.4rem; }

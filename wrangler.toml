@@ -1,0 +1,13 @@
+name = "letsdothis"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-06-01"
+
+[vars]
+# From Cloudflare Zero Trust, once the Access application for /admin exists. While empty, /admin refuses everyone.
+ACCESS_TEAM_DOMAIN = "satyakarn.cloudflareaccess.com"
+ACCESS_AUD = "37a7c460525c09e356ddb7364cc985bc52eddac4ab5b24cc342e11f47e4c428e"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rsvp"
+database_id = "9d800cad-d58b-4141-8230-6addd37c18f3"
